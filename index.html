@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Parking U</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F4F7;--card:#fff;--ink:#121a2b;--mute:#6b7385;--line:#e3e6ec;--navy:#1B2F5E;--soft:#eaeefa;--on:#fff;--ok:#1f9d6b;--mid:#d99a00;--bad:#d4453a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f131c;--card:#181e2b;--ink:#eceff6;--mute:#98a1b4;--line:#2a3243;--navy:#8aa5f0;--on:#0f131c;--soft:#222b40}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:var(--bg);color:var(--ink);font:500 14.5px/1.45 Manrope,system-ui,sans-serif;display:flex;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rail{width:84px;background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 0;flex-shrink:0}
+.logo{width:44px;height:44px;border-radius:13px;background:var(--navy);color:var(--on);display:grid;place-items:center;font-weight:800;font-size:22px;margin-bottom:16px}
+.rail button{width:64px;padding:9px 0 7px;border-radius:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600}
+.rail button.on{background:var(--soft);color:var(--navy)}
+main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%;overflow-y:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 28px 6px;flex-wrap:wrap}
+.top h1{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.top p{color:var(--mute);font-size:13.5px}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{padding:8px 14px;border-radius:9px;font-weight:600;font-size:13.5px;color:var(--mute)}
+.seg button.on{background:var(--navy);color:var(--on)}
+.tools{display:flex;align-items:center;gap:10px}
+.bell{position:relative;width:42px;height:42px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
+.bell b{position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--bad);border:2px solid var(--card)}
+.av{width:42px;height:42px;border-radius:50%;background:var(--navy);color:var(--on);display:grid;place-items:center;font-weight:700}
+.body{padding:14px 28px 28px;flex:1}
+.view{display:none}.view.on{display:block}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 10px 30px rgba(16,24,40,.06)}
+.pad{padding:20px}
+.mapcard{position:relative;overflow:hidden}
+.mapbox{position:relative;line-height:0;--land:#e9edf3;--camp:#f6f7f9;--road:#fff;--rcase:#d3d9e3;--bld:#dde1ea;--bldst:#c8ceda;--park:#cfe6cf;--asp:#e3e7ee;--stall:#c3c9d5;--txt:#556075;--halo:#fff}
+.mapbox.night{--land:#171c2a;--camp:#1e2536;--road:#39425a;--rcase:#2a3248;--bld:#2b3348;--bldst:#3a4560;--park:#1d3a33;--asp:#232b3e;--stall:#4a546b;--txt:#aeb8cf;--halo:#171c2a}
+.zn{cursor:pointer}.zn:hover rect:first-child{filter:brightness(.97)}
+.eta{position:absolute;top:14px;left:14px;background:var(--card);color:var(--ink);padding:10px 14px;border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.18);line-height:1.25;font-size:15px}
+.eta span{display:block;font-size:12.5px;color:var(--mute)}
+@media (max-width:700px){.bl{display:none}}
+.pin{background:#fff;color:#111;font-weight:800;font-size:13px;padding:5px 9px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.3);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.pin i{width:9px;height:9px;border-radius:50%}
+svg.rt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.rt polyline{fill:none;stroke:#1B2F5E;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1 10;animation:d 1s linear infinite;filter:drop-shadow(0 0 2px #fff)}
+@keyframes d{to{stroke-dashoffset:-22}}
+@media (prefers-reduced-motion:reduce){.rt polyline{animation:none}}
+.you{position:absolute;transform:translate(-50%,-50%);background:var(--navy);color:#fff;font:700 12px Manrope;padding:5px 10px;border-radius:99px;border:2px solid #fff;line-height:1.2}
+.mbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.leg{display:flex;gap:14px;color:var(--mute);font-size:12.5px;font-weight:600}
+.leg span{display:flex;align-items:center;gap:6px}
+.leg i{width:10px;height:10px;border-radius:50%}
+.big{font-size:54px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.mute{color:var(--mute)}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar div{height:100%;border-radius:9px;transition:width .5s}
+.btn{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;padding:14px;border-radius:13px;font-weight:700;background:var(--navy);color:var(--on);transition:filter .15s}
+.btn:hover{filter:brightness(1.08)}
+.btn.alt{background:var(--soft);color:var(--navy)}
+.btn:active{transform:scale(.98)}
+.zl{display:block;width:100%;text-align:left;padding:14px 20px;border-top:1px solid var(--line)}
+.zl.sel{background:var(--soft)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;color:#fff;white-space:nowrap}
+.ok{background:var(--ok)}.mid{background:var(--mid)}.bad{background:var(--bad)}
+.stack{display:flex;flex-direction:column;gap:16px}
+.al{display:flex;gap:12px;padding:15px 0;border-top:1px solid var(--line)}
+.al:first-of-type{border:0}
+.dot{width:9px;height:9px;border-radius:50%;margin-top:7px;flex-shrink:0}
+.hrs{display:flex;align-items:flex-end;gap:10px;height:200px;padding-top:24px}
+.hrs div{flex:1;border-radius:9px 9px 3px 3px;position:relative}
+.hrs em{position:absolute;top:-21px;left:0;right:0;text-align:center;font:700 12px Manrope;font-style:normal}
+.hrs span{position:absolute;bottom:-24px;left:0;right:0;text-align:center;font-size:12px;color:var(--mute)}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:12px 6px;border-top:1px solid var(--line)}
+th{border:0;color:var(--mute);font-weight:600;font-size:13px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.3s;z-index:20;max-width:90vw;text-align:center;font-weight:600}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.note{font-size:12.5px;color:var(--mute);padding:0 20px 18px}
+@media (max-width:999px){
+ body{display:block}
+ .rail{position:fixed;bottom:0;left:0;right:0;width:auto;flex-direction:row;justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);border-right:0;z-index:10}
+ .logo{display:none}
+ .rail button{width:auto;flex:1;padding:6px 0}
+ main{height:auto;overflow:visible;padding-bottom:84px}
+ .top{padding:16px 16px 4px}.top h1{font-size:21px}
+ .body{padding:12px 16px 20px}
+ .split{grid-template-columns:1fr}
+ .av{display:none}
+ .pin{font-size:11.5px;padding:4px 7px}
+ .big{font-size:44px}
+}
+.live{position:absolute;top:14px;right:14px;background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font:700 12.5px Manrope;display:flex;gap:7px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.18);line-height:1.2}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pl 1.6s infinite}@keyframes pl{50%{opacity:.3}}
+.steps{margin-top:16px;padding:14px 0 0;border-top:1px solid var(--line);list-style:none}
+.steps li{display:flex;gap:12px;padding:7px 0;font-size:14px}
+.steps b{width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--navy);display:grid;place-items:center;font-size:12px;flex-shrink:0}
+.zl{transition:background .15s}.zl:hover{background:var(--soft)}
+
+.cta{background:linear-gradient(180deg,#3d7fe6,#2456b0);color:#fff;border-radius:99px;font-size:16px;padding:16px;box-shadow:0 6px 18px rgba(36,86,176,.35)}
+.st3{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;text-align:center}
+.st3 div+div{border-left:1px solid var(--line)}
+.st3 b{display:block;font-size:28px;font-weight:800;line-height:1.1}
+.st3 span{font-size:12.5px;color:var(--mute)}
+.notif{display:flex;gap:12px;text-align:left;width:100%;align-items:flex-start;cursor:pointer}
+.notif svg{flex-shrink:0;color:var(--navy);margin-top:2px}
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-top:14px}
+.ig>div{display:flex;gap:8px;align-items:center;font-size:13.5px}
+.ig svg{width:20px;height:20px;flex-shrink:0}
+.zdet{position:absolute;right:14px;bottom:14px;background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-size:12.5px;line-height:1.5;max-width:240px}
+.zdet b{display:block;margin-bottom:4px;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase}
+.zdet div{display:flex;justify-content:space-between;gap:14px}.zdet em{font-style:normal;font-weight:700}
+.sm{display:none}
+.appbar{display:none}
+@media (max-width:999px){
+ .zdet{display:none}
+ .appbar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 16px;background:linear-gradient(180deg,#24508f,#1B2F5E);color:#fff;border-radius:0 0 22px 22px;position:sticky;top:0;z-index:8}
+ .ab{display:flex;align-items:center;gap:10px}.ab b{font-size:18px;font-weight:800}
+ .lg2{width:38px;height:38px;border-radius:11px;background:#fff;color:#1B2F5E;display:grid;place-items:center}
+ .bw{position:relative;color:#fff;width:38px;height:38px;display:grid;place-items:center}
+ .bw i{position:absolute;top:6px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--bad);border:2px solid #1B2F5E}
+ .avw{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-weight:700}
+ .top .bell,#sub{display:none}
+ .top{padding-top:14px}
+}
+@media (max-width:700px){.bn{font-size:26px}.lg{display:none}.sm{display:inline}}
+.split,.stack,.split>*{min-width:0}
+@media (max-width:999px){html,body{overflow-x:hidden;max-width:100vw}.split{grid-template-columns:minmax(0,1fr)}}
+.dest{padding:14px 16px;border-bottom:1px solid var(--line)}
+.dest label{display:block;font-size:12.5px;font-weight:700;color:var(--mute);margin-bottom:6px}
+.drow{display:flex;gap:10px}
+.dest select{flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px Manrope,system-ui,sans-serif}
+.btn.go{width:auto;padding:12px 22px;border-radius:12px}
+#dres{font-size:13.5px;margin-top:10px;line-height:1.4}#dres:empty{display:none}
+</style>
+</head>
+<body>
+<nav class="rail" id="rail" aria-label="Navegación"></nav>
+<main>
+ <div class="appbar"><div class="ab"><span class="lg2"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M3.5 10.5l6.2.8M20.5 10.5l-6.2.8M12 14.5V21"/></svg></span><b>Smart Parking U</b></div><div class="ab"><button id="bell2" aria-label="Alertas" class="bw"><svg class="i" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 004 0"/></svg><i id="bd2"></i></button><span class="avw">PV</span></div></div>
+ <div class="top">
+  <div><h1 id="ttl">Parqueo</h1><p id="sub"></p></div>
+  <div class="tools">
+   <div class="seg" id="locSeg"><button data-l="campus" class="on">Campus</button><button data-l="ext">Parqueo externo</button></div>
+   <button class="bell" id="bell" aria-label="Alertas"><svg class="i" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 004 0"/></svg><b id="bd"></b></button>
+   <div class="av">PV</div>
+  </div>
+ </div>
+ <div class="body">
+  <section class="view on" id="v-mapa">
+   <div class="split">
+    <div class="stack">
+     <div class="card pad">
+      <div class="row"><div><b style="font-size:16px;line-height:1.25">Disponibilidad de parqueos en tiempo real</b><div class="mute" style="font-size:13px" id="clock"></div></div>
+       <svg viewBox="0 0 64 64" style="width:56px;height:56px;flex-shrink:0"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/><circle id="rg" cx="32" cy="32" r="26" fill="none" stroke-width="7" stroke-linecap="round" transform="rotate(-90 32 32)"/></svg></div>
+      <div class="st3"><div><b id="sFree">0</b><span>Espacios disponibles</span></div><div><b id="sBusy">0</b><span>Espacios ocupados</span></div><div><b id="sPct">0%</b><span>de ocupación</span></div></div>
+     </div>
+     <div class="card mapcard">
+      <div class="dest"><label for="dsel">¿A dónde vas?</label><div class="drow"><select id="dsel"></select><button class="btn go" id="dgo">Buscar</button></div><div id="dres"></div></div>
+      <div class="mapbox" id="mapbox"></div>
+      <div class="mbar">
+       <div class="seg" id="vSeg"><button data-m="day" class="on">Día</button><button data-m="night">Noche</button></div>
+       <div class="leg"><span><i style="background:var(--ok)"></i>Con espacio</span><span><i style="background:var(--mid)"></i>Casi lleno</span><span><i style="background:var(--bad)"></i>Lleno</span></div>
+      </div>
+     </div>
+    </div>
+    <div class="stack">
+     <button class="btn cta" id="near"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M3.5 10.5l6.2.8M20.5 10.5l-6.2.8M12 14.5V21"/></svg>Encontrar espacio más cercano</button>
+     <div class="card pad" id="det"></div>
+     <button class="card pad notif" id="notif"><svg class="i" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 004 0"/></svg><div><b>Notificaciones</b><div class="mute" id="nTxt"></div></div></button>
+     <div class="card" style="overflow:hidden"><div style="padding:16px 20px 12px"><b>Zonas</b> <span class="mute" id="lbl"></span></div><div id="zlist"></div></div>
+     <div class="card pad"><b>Información del estacionamiento</b>
+      <div class="ig"><div style="color:var(--ink)"><svg class="i" viewBox="0 0 24 24"><path d="M5 16v-5l2-5h10l2 5v5M3 16h18M7 19v-3M17 19v-3M7.5 12.5h.01M16.5 12.5h.01"/></svg><span>Capacidad total: <b id="iCap"></b></span></div><div style="color:var(--ok)"><svg class="i" viewBox="0 0 24 24"><path d="M5 16v-5l2-5h10l2 5v5M3 16h18M7 19v-3M17 19v-3M7.5 12.5h.01M16.5 12.5h.01"/></svg><span style="color:var(--ink)">Disponibles: <b id="iFree"></b></span></div><div><svg class="i" viewBox="0 0 24 24"><path d="M5 16v-5l2-5h10l2 5v5M3 16h18M7 19v-3M17 19v-3M7.5 12.5h.01M16.5 12.5h.01"/></svg><span>Ocupados: <b id="iBusy"></b></span></div><div style="color:var(--mid)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span style="color:var(--ink)">Nivel: <b id="iLvl"></b></span></div></div>
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <section class="view" id="v-alertas"><div class="card pad" style="max-width:680px">
+   <div class="row"><b style="font-size:18px">Avisos</b><button class="seg" style="padding:8px 14px;font-weight:600" id="clr">Marcar como leídos</button></div>
+   <div id="als" style="margin-top:8px"></div></div></section>
+
+  <section class="view" id="v-picos"><div class="card pad" style="max-width:720px">
+   <b style="font-size:18px">¿Cuándo se llena el parqueo?</b>
+   <p class="mute" style="margin:4px 0 20px">Ocupación promedio del campus por hora, de lunes a viernes (datos de ejemplo). Antes de las 8:00 a. m. o después de las 2:00 p. m. es más fácil encontrar espacio.</p>
+   <div class="hrs" id="hrs"></div><div style="height:30px"></div></div></section>
+
+  <section class="view" id="v-panel"><div class="split">
+   <div class="card pad"><b style="font-size:18px">Ocupación en este momento</b><table id="tbl" style="margin-top:10px"></table></div>
+   <div class="stack">
+    <div class="card pad"><b>Resumen del día</b>
+     <p style="margin-top:10px"><b>Hora más llena:</b> 10:00 a. m. (92 %)</p>
+     <p><b>Zona más usada:</b> Edificio V</p>
+     <p><b>Tiempo de búsqueda:</b> 4 min con la app frente a 11 min sin ella</p></div>
+    <div class="card pad"><b>Eventos en el campus</b><p class="mute" style="margin:6px 0 14px">Reserva zonas y avisa a la comunidad.</p>
+     <button class="btn alt" id="evt">Programar evento</button></div>
+   </div></div></section>
+ </div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var $=function(s){return document.querySelector(s)};
+var Z=[
+ {id:'v',loc:'campus',name:'Parqueo Edificio V',sub:'Entrada norte, junto a Administración',tot:36,free:6,r:1,g:{x:570,y:135,w:144,h:100,cols:9,rows:4}},
+ {id:'b',loc:'campus',name:'Nivel 1 · Profesores',sub:'Posgrado y Biblioteca · nivel 1, parqueo de profesores',tot:8,free:1,r:2,pl:'Prof.',lab:'Nivel 1',tint:'#7c5cff',g:{x:276,y:200,w:80,h:50,cols:4,rows:2}},
+ {id:'e',loc:'campus',name:'Nivel 2 · Estudiantes',sub:'Posgrado y Biblioteca · nivel 2, parqueo de estudiantes',tot:12,free:2,r:2,pl:'Est.',lab:'Nivel 2',tint:'#2aa7e6',g:{x:384,y:200,w:120,h:50,cols:6,rows:2}},
+ {id:'c',loc:'campus',name:'Parqueo Cancha',sub:'Junto a la cancha deportiva',tot:14,free:3,r:3,g:{x:500,y:325,w:36,h:98,cols:2,rows:7}},
+ {id:'o',loc:'campus',name:'Parqueo lado oeste',sub:'Av. César Dargam, detrás del Edificio III',tot:40,free:11,r:4,g:{x:125,y:225,w:80,h:200,cols:4,rows:10}},
+ {id:'q',loc:'campus',name:'Parqueo Edificio 1 y 2',sub:'Entre el Edificio 1 y el Edificio 2',tot:20,free:5,r:2,nl:1,g:{x:222,y:522,w:160,h:32,cols:10,rows:2}},
+ {id:'f',loc:'campus',name:'Parqueo frente a la cancha',sub:'Una sola hilera, un carro al lado del otro, mirando a la cancha',tot:12,free:4,r:3,nl:1,g:{x:614,y:432,w:190,h:33,cols:12,rows:1}},
+ {id:'w',loc:'campus',name:'Parqueo pared derecha (2)',sub:'Pegado a la pared derecha, caben 2 vehículos',tot:2,free:1,r:5,nl:1,g:{x:894,y:428,w:32,h:46,cols:1,rows:2}},
+ {id:'k',loc:'campus',name:'Parqueo pared derecha (4)',sub:'Pegado a la pared derecha, al otro lado de la fila de la Catedral, 4 vehículos',tot:4,free:2,r:5,nl:1,g:{x:892,y:512,w:37,h:103,cols:1,rows:4}},
+ {id:'h',loc:'campus',name:'Parqueo junto a la catedral',sub:'Una sola fila de punta a punta de la catedral; queda espacio al lado para que pasen los vehículos',tot:6,free:2,r:4,nl:1,g:{x:806,y:484,w:26,h:112,cols:1,rows:6}},
+ {id:'g',loc:'campus',name:'Parqueo pared sur',sub:'Una sola hilera pegada a la pared sur, un carro al lado del otro',tot:20,free:6,r:5,nl:1,g:{x:555,y:608,w:327,h:22,cols:20,rows:1}},
+ {id:'mo',loc:'campus',name:'Parqueo de motores',sub:'Para todo tipo de motores',tot:18,free:7,r:6,moto:1,pl:'Motos',tint:'#b4476b',nl:1,g:{x:480,y:591,w:62,h:38,cols:6,rows:3}},
+ {id:'a',loc:'ext',name:'Hilera superior',sub:'Una sola hilera, un carro al lado del otro, junto al muro de arriba',tot:20,free:4,g:{x:490,y:566,w:440,h:28,cols:20,rows:1}},
+ {id:'m',loc:'ext',name:'Centro',sub:'Varias hileras: aquí sí puedes estacionar uno detrás de otro',tot:96,free:9,g:{x:540,y:650,w:350,h:250,cols:12,rows:8}},
+ {id:'s',loc:'ext',name:'Hilera trasera',sub:'Una sola hilera, pegada a la pared del fondo',tot:20,free:2,g:{x:490,y:940,w:440,h:28,cols:20,rows:1}},
+ {id:'d',loc:'ext',name:'Lado de la puerta',sub:'Una sola hilera, junto al muro de la entrada',tot:10,free:3,g:{x:470,y:690,w:28,h:230,cols:1,rows:10}}
+];
+function lib(n){return n+(n===1?' libre':' libres')}
+var loc='campus',vw='day',sel='v',route=null;
+var AL=[{t:'Se liberó un espacio en Edificio V',m:'hace 2 min',c:'ok',u:1},{t:'Biblioteca y Posgrados está casi llena',m:'hace 9 min',c:'mid',u:1},{t:'Parqueo Av. México: Sección A con 14 libres',m:'hace 30 min',c:'ok',u:0}];
+var IC={mapa:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>',alertas:'<path d="M6 9a6 6 0 0112 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 004 0"/>',picos:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',panel:'<path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-6h6v6"/>'};
+var NAV={mapa:'Mapa',alertas:'Alertas',picos:'Horas pico',panel:'Universidad'};
+$('#rail').innerHTML='<div class="logo">P</div>'+Object.keys(NAV).map(function(k){return '<button data-v="'+k+'"><svg class="i" viewBox="0 0 24 24">'+IC[k]+'</svg>'+NAV[k]+'</button>'}).join('');
+function st(z){var p=z.free/z.tot;return z.free===0?['bad','Lleno','var(--bad)']:p<.2?['mid','Casi lleno','var(--mid)']:['ok','Hay espacio','var(--ok)']}
+function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){e.classList.remove('on')},2600)}
+function zs(){return Z.filter(function(z){return z.loc===loc})}
+function mk(n){var a=[],s=n*7+3,i,j,t;for(i=0;i<n;i++)a.push(i);for(i=n-1;i>0;i--){s=(s*1103515245+12345)&2147483647;j=s%(i+1);t=a[i];a[i]=a[j];a[j]=t}return a}
+Z.forEach(function(z){z.rk=mk(z.tot)});
+var BLD={campus:[[560,40,330,55,'Edificio 5','Ed. 5'],[740,150,130,90,'Admin.','Admin.'],[270,105,120,62,'Posgrado','Posg.'],[390,105,130,62,'Biblioteca','Bibl.'],[120,70,140,90,'Edificio 4','Ed. 4'],[215,320,225,50,'Edificio 3','Ed. 3'],[150,455,290,45,'Edificio 2','Ed. 2'],[150,565,170,55,'Edificio 1','Ed. 1'],[330,565,110,55,'Serv. Gen.','S.G.',18],[600,480,150,118,'Catedral','Cat.']],
+ ext:[]};
+var PX=[[400,150],[430,150],[430,622],[470,622]];
+var ROUTE={v:[[460,668],[460,262],[642,262],[642,236]],b:[[460,668],[460,262],[316,262],[316,252]],e:[[460,668],[460,262],[444,262],[444,252]],q:[[460,668],[460,507],[398,507],[398,538]],f:[[460,668],[460,476],[709,476],[709,472]],w:[[460,668],[460,476],[880,476],[880,451],[886,451]],k:[[460,668],[460,476],[870,476],[870,563],[884,563]],g:[[460,668],[460,476],[870,476],[870,598],[860,598]],mo:[[460,668],[460,610],[471,610]],h:[[460,668],[460,476],[780,476],[780,540],[798,540]],c:[[460,668],[460,375],[500,375]],o:[[460,668],[50,668],[50,322],[125,322]],
+ a:PX.concat([[700,622],[700,598]]),m:PX.concat([[600,622],[600,648]]),d:PX.concat([[519,622],[519,780],[500,780]]),s:PX.concat([[519,622],[519,922],[700,922],[700,938]])};
+var STEPS={v:['Entra por la Av. México','Sigue recto por la calle central hasta el cruce','Gira a la derecha, hacia Administración','Estaciona en el Edificio V'],
+ b:['Entra por la Av. México','Sigue recto por la calle central hasta el cruce','Gira a la izquierda, hacia Posgrado y Biblioteca','Estaciona en el nivel 1: parqueo de profesores'],
+ e:['Entra por la Av. México','Sigue recto por la calle central hasta el cruce','Gira a la izquierda, hacia Posgrado y Biblioteca','Estaciona en el nivel 2: parqueo de estudiantes'],
+ q:['Entra por la Av. México','Sigue recto por la calle central','Gira a la izquierda, entre el Edificio 2 y el Edificio 1, junto a la rotonda','Estaciona frente al Edificio 1'],
+ f:['Entra por la Av. México','Sigue recto por la calle central','Gira a la derecha y avanza por el frente de la Catedral','Estaciona en la hilera frente a la cancha: un carro al lado del otro'],
+ w:['Entra por la Av. México','Sigue recto por la calle central','Gira a la derecha y sigue hasta la pared del fondo','Estaciona en la fila pegada a la pared: caben 2 vehículos'],
+ k:['Entra por la Av. México','Sigue recto por la calle central','Gira a la derecha y avanza por el frente de la Catedral','Baja junto a la pared derecha y estaciona: caben 4 vehículos'],
+ g:['Entra por la Av. México','Sigue recto por la calle central','Rodea la Catedral por el frente y baja por el lado derecho','Estaciona en la hilera pegada a la pared sur: un carro al lado del otro'],
+ h:['Entra por la Av. México','Sigue recto por la calle central','Gira a la derecha y avanza por el frente de la Catedral','Estaciona en la fila al lado de la Catedral, de punta a punta: caben unos 6 vehículos'],
+ mo:['Entra por la Av. México','Gira a la derecha apenas entres','Estaciona en el área de motores (cualquier tipo de motor)'],
+ c:['Entra por la Av. México','Sigue recto por la calle central','Gira a la derecha, junto a la cancha','Estaciona junto a la cancha'],
+ o:['Sal hacia la izquierda por la Av. México','Gira a la derecha en la Av. César Dargam','Gira a la derecha en la entrada del lado oeste','Estaciona en el lado oeste'],
+ a:0,m:0,s:0};
+function stepsHtml(z){var e={a:'Estaciona en la hilera superior: es una sola hilera, un carro al lado del otro',m:'Estaciona en el centro: hay varias hileras y puedes dejar un carro detrás de otro',s:'Estaciona en la hilera de atrás, pegada a la pared: un carro al lado del otro',d:'Estaciona en la hilera junto a la puerta (la puerta queda libre)'};
+ var s=STEPS[z.id]||['Sal por la puerta lateral del campus (la otra salida da frente al Parqueo 1)','Baja por la C. José Andrés Aybar. La esquina de La Esperilla queda frente a la esquina de APEC','Sigue de largo: el parqueo está unos 3 edificios después de La Esperilla','Entra por la puerta del parqueo',e[z.id]];
+ return '<ol class="steps">'+s.map(function(t,i){return '<li><b>'+(i+1)+'</b><span>'+t+'</span></li>'}).join('')+'</ol>'}
+function road(p,w){var d=p.map(function(q){return q.join(',')}).join(' ');return '<polyline points="'+d+'" fill="none" stroke="var(--rcase)" stroke-width="'+(w+6)+'" stroke-linecap="round" stroke-linejoin="round"/><polyline points="'+d+'" fill="none" stroke="var(--road)" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>'}
+function tx(x,y,t,sz,rot,cl){return '<text class="'+(cl||'')+'" x="'+x+'" y="'+y+'" font-size="'+sz+'" text-anchor="middle" fill="var(--txt)" stroke="var(--halo)" stroke-width="4" paint-order="stroke" font-weight="700"'+(rot?' transform="rotate('+rot+' '+x+' '+y+')"':'')+'>'+t+'</text>'}
+function tb(x,y,l,s,sz){return '<text class="bn" x="'+x+'" y="'+y+'" font-size="'+(sz||22)+'" text-anchor="middle" fill="var(--txt)" stroke="var(--halo)" stroke-width="4" paint-order="stroke" font-weight="700"><tspan class="lg">'+l+'</tspan><tspan class="sm">'+s+'</tspan></text>'}
+function zdetHtml(){if(loc==='ext')return '';return '<div class="zdet"><b>Detalle de zonas</b>'+zs().map(function(z){return '<div><span>'+z.name.replace('Parqueo ','')+'</span><em>'+z.free+'/'+z.tot+' disp.</em></div>'}).join('')+'</div>'}
+function campusExtras(){
+ var s='<circle cx="577" cy="449" r="17" fill="var(--park)" stroke="var(--rcase)" stroke-width="3"/><circle cx="577" cy="446" r="9" fill="#6fae7c"/><circle cx="567" cy="454" r="3.5" fill="#e8799b"/><circle cx="587" cy="455" r="3.5" fill="#f1b84a"/><circle cx="571" cy="440" r="3" fill="#f1b84a"/><circle cx="586" cy="441" r="3" fill="#e8799b"/>';
+ s+='<rect x="485" y="498" width="104" height="81" rx="24" fill="var(--park)"/><circle cx="537" cy="538" r="21" fill="#7fb88a"/><circle cx="537" cy="538" r="9" fill="#5e9f6c"/>';
+ for(var i=0;i<8;i++){var a=i*Math.PI/4;s+='<rect x="'+(537+33*Math.cos(a)-4.5)+'" y="'+(538+33*Math.sin(a)-4.5)+'" width="9" height="9" rx="2" fill="#c9a46a" stroke="#fff" stroke-width="1.5"/>'}
+ s+=tx(537,492,'Zona verde',15,0,'bl');
+ return s}
+function tree(x,y,r){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="var(--park)"/>'}
+function drawMap(){
+ var h='',L=zs(),i,S=[460,668],VB=loc==='ext'?[430,530,530,475]:[0,0,1000,700];
+ h+='<svg viewBox="'+VB.join(' ')+'" role="img" aria-label="Mapa de parqueos" style="width:100%;height:auto;display:block"><rect x="'+VB[0]+'" y="'+VB[1]+'" width="'+VB[2]+'" height="'+VB[3]+'" fill="var(--land)"/>';
+ if(loc==='campus'){
+  h+='<rect x="70" y="30" width="870" height="610" rx="28" fill="var(--camp)" stroke="var(--rcase)" stroke-width="3"/>';
+  h+=road([[0,668],[1000,668]],44)+road([[962,0],[962,700]],44)+road([[50,668],[50,322],[125,322]],22)+road([[460,690],[460,262]],26)+road([[300,262],[700,262]],26);
+  h+='<rect x="560" y="330" width="110" height="90" rx="10" fill="#d98a5b" opacity=".85"/><rect x="570" y="340" width="90" height="70" rx="6" fill="none" stroke="#fff" stroke-width="3"/><rect x="710" y="330" width="120" height="90" rx="14" fill="var(--park)"/>';
+  [[740,360,16],[800,395,14],[690,500,14],[780,530,16],[110,500,14],[110,420,12],[470,510,12]].forEach(function(t){h+=tree(t[0],t[1],t[2])});
+  h+='<circle cx="424" cy="540" r="19" fill="var(--park)" stroke="var(--rcase)" stroke-width="3"/><circle cx="418" cy="534" r="5" fill="#e8799b"/><circle cx="430" cy="536" r="4.5" fill="#f1b84a"/><circle cx="421" cy="546" r="4.5" fill="#f1b84a"/><circle cx="431" cy="546" r="4" fill="#e8799b"/><circle cx="424" cy="540" r="5" fill="#6fae7c"/>';h+=campusExtras();h+=tx(540,666,'Av. México',20,0,'bl')+tx(962,350,'Av. Máximo Gómez',20,90,'bl')+tx(50,480,'Av. César Dargam',20,-90,'bl')+tb(615,386,'Cancha','Cancha',18);
+ }else{
+  h+='<rect x="450" y="545" width="490" height="440" rx="12" fill="var(--asp)" stroke="var(--bldst)" stroke-width="7"/><rect x="446" y="602" width="10" height="48" fill="var(--asp)"/>';
+ }
+ BLD[loc].forEach(function(b){h+='<rect x="'+b[0]+'" y="'+b[1]+'" width="'+b[2]+'" height="'+b[3]+'" rx="8" fill="var(--bld)" stroke="var(--bldst)" stroke-width="2"/>'+tb(b[0]+b[2]/2,b[1]+b[3]/2+7,b[4],b[5]||b[4],b[6])});
+ L.forEach(function(z){
+  var g=z.g,s=st(z),cw=g.w/g.cols,ch=g.h/g.rows,o=z.tot-z.free,cx=g.x+g.w/2;
+  h+='<g class="zn" data-z="'+z.id+'" tabindex="0" role="button" aria-label="'+z.name+', '+lib(z.free)+'"><rect x="'+(g.x-8)+'" y="'+(g.y-8)+'" width="'+(g.w+16)+'" height="'+(g.h+16)+'" rx="12" fill="var(--asp)" stroke="'+(z.id===sel?'var(--navy)':'var(--rcase)')+'" stroke-width="'+(z.id===sel?5:2)+'"/>'+(z.tint?'<rect x="'+(g.x-8)+'" y="'+(g.y-8)+'" width="'+(g.w+16)+'" height="'+(g.h+16)+'" rx="12" fill="'+z.tint+'" fill-opacity=".2"/>':'');
+  for(i=0;i<z.tot;i++){h+='<rect x="'+(g.x+(i%g.cols)*cw+1.5)+'" y="'+(g.y+Math.floor(i/g.cols)*ch+1.5)+'" width="'+(cw-3)+'" height="'+(ch-3)+'" rx="2.5" fill="'+(z.rk[i]<o?'var(--stall)':'var(--ok)')+'"/>'}
+  var pw=z.pl?104:64,dx=z.pl?-38:-13,tx0=z.pl?-12:10;
+  h+='<rect x="'+(cx-pw/2)+'" y="'+(g.y-28)+'" width="'+pw+'" height="40" rx="20" fill="#fff" stroke="'+s[2]+'" stroke-width="4"/><circle cx="'+(cx+dx)+'" cy="'+(g.y-8)+'" r="6.5" fill="'+s[2]+'"/><text x="'+(cx+tx0)+'" y="'+(g.y+1)+'" font-size="25" font-weight="800" text-anchor="middle" fill="#121a2b">'+z.free+'</text>'+(z.pl?'<text x="'+(cx+26)+'" y="'+(g.y-2)+'" font-size="17" font-weight="800" text-anchor="middle" fill="'+z.tint+'">'+z.pl+'</text>':'')+'</g>';
+  if(!z.nl)h+=tx(cx,g.y+g.h+26,z.lab||z.name,16,0,'bl');
+ });
+ var ex='';
+ if(route&&loc==='campus'){var p=ROUTE[route],d='M'+p.map(function(q){return q.join(',')}).join(' L'),len=0,e=p[p.length-1],zz=Z.filter(function(q){return q.id===route})[0];
+  for(i=1;i<p.length;i++)len+=Math.abs(p[i][0]-p[i-1][0])+Math.abs(p[i][1]-p[i-1][1]);
+  var m=Math.round(len*.45),mn=Math.max(1,Math.round(m/90));
+  if(loc==='ext')h+='<polyline points="200,220 200,240 430,240" fill="none" stroke="#2f6bff" stroke-opacity=".45" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 14"/>';h+='<path d="'+d+'" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="'+d+'" fill="none" stroke="#2f6bff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>';
+  h+='<circle cx="'+e[0]+'" cy="'+e[1]+'" r="13" fill="#fff" stroke="#1B2F5E" stroke-width="7"/><g><circle r="22" fill="#2f6bff" opacity=".25"><animate attributeName="r" values="14;30;14" dur="2s" repeatCount="indefinite"/></circle><circle r="13" fill="#2f6bff" stroke="#fff" stroke-width="5"/><path d="M8 0L-5 7-2 0-5-7Z" fill="#fff"/><animateMotion dur="'+(len/90)+'s" repeatCount="indefinite" rotate="auto" path="'+d+'"/></g>';
+  ex='<div class="eta"><b>'+mn+' min</b> · '+m+' m<span>hacia '+zz.name+'</span></div>';
+ }
+ if(loc==='campus')h+='<rect x="'+(S[0]-26)+'" y="'+(S[1]-58)+'" width="52" height="34" rx="17" fill="#1B2F5E" stroke="#fff" stroke-width="4"/><text x="'+S[0]+'" y="'+(S[1]-35)+'" font-size="19" font-weight="800" text-anchor="middle" fill="#fff">Tú</text><circle cx="'+S[0]+'" cy="'+S[1]+'" r="8" fill="#1B2F5E" stroke="#fff" stroke-width="4"/>';h+='</svg>'+ex+'<div class="live"><i></i>En vivo</div>'+zdetHtml();
+ var mb=$('#mapbox');mb.className='mapbox'+(vw==='night'?' night':'');mb.innerHTML=h;
+ mb.querySelectorAll('.zn').forEach(function(e){e.onclick=function(){pick(e.dataset.z)};e.onkeydown=function(ev){if(ev.key==='Enter')pick(e.dataset.z)}});
+}
+function pick(id,r){sel=id;route=r||null;render()}
+function side(){
+ var L=zs(),f=0,t=0;L.forEach(function(z){if(!z.moto){f+=z.free;t+=z.tot}});var p=Math.round((t-f)/t*100),cl=p>90?'var(--bad)':p>75?'var(--mid)':'var(--ok)',C=2*Math.PI*26,d=new Date();
+ $('#lbl').textContent=loc==='campus'?'· Campus UNAPEC':'· Av. México';
+ $('#sFree').textContent=f;$('#sBusy').textContent=t-f;$('#sPct').textContent=p+'%';
+ $('#rg').setAttribute('stroke-dasharray',(C*p/100)+' '+C);$('#rg').setAttribute('stroke',cl);
+ $('#iCap').textContent=t;$('#iFree').textContent=f;$('#iBusy').textContent=t-f;$('#iLvl').textContent=(p>85?'Alto':p>60?'Medio':'Bajo')+' ('+p+'%)';
+ $('#nTxt').textContent=AL[0]?'Alerta: '+AL[0].t:'Sin alertas nuevas';
+ $('#clock').textContent=d.toLocaleTimeString('es-DO',{hour:'numeric',minute:'2-digit'})+' · '+d.toLocaleDateString('es-DO',{day:'numeric',month:'long'});
+ $('#zlist').innerHTML=L.map(function(z){var s=st(z);return '<button class="zl'+(z.id===sel?' sel':'')+'" data-z="'+z.id+'"><div class="row"><b>'+z.name+'</b><span class="tag '+s[0]+'">'+lib(z.free)+'</span></div><div class="bar"><div style="width:'+Math.round((z.tot-z.free)/z.tot*100)+'%;background:'+s[2]+'"></div></div></button>'}).join('');
+ $('#zlist').querySelectorAll('.zl').forEach(function(e){e.onclick=function(){pick(e.dataset.z)}});
+ var z=Z.filter(function(q){return q.id===sel})[0],s=st(z);
+ $('#det').innerHTML='<div class="row"><b style="font-size:17px">'+z.name+'</b><span class="tag '+s[0]+'">'+s[1]+'</span></div><p class="mute" style="margin:4px 0 14px">'+z.sub+'</p><div class="stack" style="gap:10px"><button class="btn" id="go">'+(route===z.id?'Ruta activa en el mapa':'Cómo llegar')+'</button><button class="btn alt" id="rep">Reportar un espacio libre</button></div>'+(route===z.id?stepsHtml(z):'');
+ $('#go').onclick=function(){pick(z.id,z.id);toast('Sigue la línea azul desde '+(loc==='campus'?'la entrada':'la esquina de APEC'))};
+ $('#rep').onclick=function(){z.free=Math.min(z.tot,z.free+1);AL.unshift({t:'Gracias: reportaste un espacio libre en '+z.name,m:'ahora',c:'ok',u:1});render();toast('Reporte enviado. Ya lo ve la comunidad')};
+ $('#tbl').innerHTML='<tr><th>Zona</th><th>Libres</th><th>Ocupación</th></tr>'+Z.map(function(q){return '<tr><td>'+(q.loc==='ext'?'Av. México · ':'')+q.name+'</td><td>'+q.free+'/'+q.tot+'</td><td>'+Math.round((q.tot-q.free)/q.tot*100)+' %</td></tr>'}).join('');
+}
+function alerts(){
+ $('#als').innerHTML=AL.map(function(a){return '<div class="al"><span class="dot" style="background:'+(a.u?'var(--'+a.c+')':'var(--line)')+'"></span><div><div style="font-weight:'+(a.u?700:500)+'">'+a.t+'</div><div class="mute" style="font-size:13px">'+a.m+'</div></div></div>'}).join('');
+ $('#bd').style.display=$('#bd2').style.display=AL.some(function(a){return a.u})?'block':'none';
+}
+function head(){$('#sub').textContent=new Date().toLocaleDateString('es-DO',{weekday:'long',day:'numeric',month:'long'});}
+function render(){head();drawMap();side();alerts()}
+var T={mapa:'Parqueos',alertas:'Alertas',picos:'Horas pico',panel:'Panel de la universidad'};
+function show(v){
+ document.querySelectorAll('.view').forEach(function(e){e.classList.toggle('on',e.id==='v-'+v)});
+ document.querySelectorAll('.rail button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});
+ $('#ttl').textContent=T[v];$('#locSeg').style.display=v==='mapa'?'inline-flex':'none';
+ if(v==='alertas')setTimeout(function(){AL.forEach(function(a){a.u=0});alerts()},1500);
+ history.replaceState(null,'','#'+v);
+}
+document.querySelectorAll('.rail button').forEach(function(b){b.onclick=function(){show(b.dataset.v)}});
+$('#bell').onclick=$('#bell2').onclick=$('#notif').onclick=function(){show('alertas')};
+$('#clr').onclick=function(){AL.forEach(function(a){a.u=0});alerts();toast('Todo al día')};
+$('#evt').onclick=function(){toast('Evento programado. Se avisó a la comunidad')};
+$('#locSeg').querySelectorAll('button').forEach(function(b){b.onclick=function(){loc=b.dataset.l;$('#locSeg').querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});sel=zs()[0].id;route=null;render()}});
+$('#vSeg').querySelectorAll('button').forEach(function(b){b.onclick=function(){vw=b.dataset.m;$('#vSeg').querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});render()}});
+$('#near').onclick=function(){
+ var c=Z.filter(function(z){return z.loc==='campus'&&!z.moto&&z.free>=3}).sort(function(a,b){return a.r-b.r})[0];
+ if(c){loc='campus';$('#locSeg').querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x.dataset.l==='campus')});pick(c.id,c.id);toast('Más cercano con espacio: '+c.name)}
+ else{loc='ext';$('#locSeg').querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x.dataset.l==='ext')});var e=Z.filter(function(z){return z.loc==='ext'&&z.free>0})[0];pick(e.id,e.id);toast('El campus está casi lleno. Prueba el parqueo de la Av. México')}
+};
+var H=[['7',30],['8',55],['9',80],['10',92],['11',88],['12',76],['1',60],['2',45],['3',50],['4',35]];
+$('#hrs').innerHTML=H.map(function(h){var c=h[1]>80?'var(--bad)':h[1]>60?'var(--mid)':'var(--ok)';return '<div style="height:'+h[1]*1.6+'px;background:'+c+'"><em>'+h[1]+'%</em><span>'+h[0]+'</span></div>'}).join('');
+setInterval(function(){
+ var z=Z[Math.floor(Math.random()*Z.length)],up=Math.random()>.5,n=Math.max(0,Math.min(z.tot,z.free+(up?1:-1)));
+ if(n===z.free)return;z.free=n;
+ if(up&&Math.random()>.5){AL.unshift({t:'Se liberó un espacio en '+z.name,m:'ahora',c:'ok',u:1});AL=AL.slice(0,8)}
+ render();
+},5000);
+
+var DST=[['e1','Edificio 1',['q','o','e']],['e2','Edificio 2',['q','o','e']],['e3','Edificio 3',['o','e','b']],['e4','Edificio 4',['o','e','b']],['e5','Edificio 5',['v','e']],['pos','Posgrado',['e','b','q']],['bib','Biblioteca',['e','b','o']],['adm','Administración',['v','e']],['can','Cancha',['f','c','v']],['apec','Catedral',['h','f','g']],['verde','Zona verde (estudiantes)',['f','h','k']]];
+var PRE={b:'Posgrado y Biblioteca · ',e:'Posgrado y Biblioteca · '};
+$('#dsel').innerHTML='<option value="">Elige un destino…</option><optgroup label="Edificios y lugares del campus">'+DST.map(function(d){return '<option value="'+d[0]+'">'+d[1]+'</option>'}).join('')+'</optgroup><optgroup label="Ir directo a un parqueo">'+Z.map(function(z){return '<option value="z'+z.id+'">'+(z.loc==='ext'?'Parqueo externo · ':PRE[z.id]||'')+z.name+'</option>'}).join('')+'</optgroup>';
+function setLoc(l){loc=l;$('#locSeg').querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x.dataset.l===l)})}
+function byId(i){return Z.filter(function(z){return z.id===i})[0]}
+$('#dgo').onclick=function(){
+ var v=$('#dsel').value,c,msg;
+ if(!v){toast('Elige un destino primero');return}
+ if(v.charAt(0)==='z'){c=byId(v.slice(1));msg='Parqueo: <b>'+c.name+'</b> · '+lib(c.free)+(c.free===0?'. Está lleno ahora mismo.':'.')}
+ else{var d=DST.filter(function(x){return x[0]===v})[0],pref=d[2].map(byId);
+  c=pref.filter(function(z){return z.free>0})[0]||Z.filter(function(z){return z.loc==='campus'&&!z.moto&&z.free>0}).sort(function(a,b){return a.r-b.r})[0]||Z.filter(function(z){return z.loc==='ext'&&z.free>0})[0]||pref[0];
+  msg='Para ir a <b>'+d[1]+'</b>: <b>'+(PRE[c.id]||'')+c.name+'</b> · '+lib(c.free)+'.'+(c.id!==pref[0].id?' El más cercano no tiene espacio, esta es la mejor alternativa.':'')+(c.loc==='ext'?' El campus está lleno, así que te mandamos al parqueo externo.':'')}
+ setLoc(c.loc);pick(c.id,c.id);$('#dres').innerHTML=msg;
+};
+var hh=location.hash.slice(1);show(T[hh]?hh:'mapa');render();
+</script>
+</body>
+</html>

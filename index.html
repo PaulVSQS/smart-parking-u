@@ -257,7 +257,7 @@ function stepsHtml(z){var e={a:'Estaciona en la hilera superior: es una sola hil
 function road(p,w){var d=p.map(function(q){return q.join(',')}).join(' ');return '<polyline points="'+d+'" fill="none" stroke="var(--rcase)" stroke-width="'+(w+6)+'" stroke-linecap="round" stroke-linejoin="round"/><polyline points="'+d+'" fill="none" stroke="var(--road)" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>'}
 function tx(x,y,t,sz,rot,cl){return '<text class="'+(cl||'')+'" x="'+x+'" y="'+y+'" font-size="'+sz+'" text-anchor="middle" fill="var(--txt)" stroke="var(--halo)" stroke-width="4" paint-order="stroke" font-weight="700"'+(rot?' transform="rotate('+rot+' '+x+' '+y+')"':'')+'>'+t+'</text>'}
 function tb(x,y,l,s,sz){return '<text class="bn" x="'+x+'" y="'+y+'" font-size="'+(sz||22)+'" text-anchor="middle" fill="var(--txt)" stroke="var(--halo)" stroke-width="4" paint-order="stroke" font-weight="700"><tspan class="lg">'+l+'</tspan><tspan class="sm">'+s+'</tspan></text>'}
-function zdetHtml(){if(loc==='ext')return '';return '<div class="zdet"><b>Detalle de zonas</b>'+zs().map(function(z){return '<div><span>'+z.name.replace('Parqueo ','')+'</span><em>'+z.free+'/'+z.tot+' disp.</em></div>'}).join('')+'</div>'}
+function zdetHtml(){return '';var _u= '<div class="zdet"><b>Detalle de zonas</b>'+zs().map(function(z){return '<div><span>'+z.name.replace('Parqueo ','')+'</span><em>'+z.free+'/'+z.tot+' disp.</em></div>'}).join('')+'</div>'}
 function campusExtras(){
  var s='<circle cx="577" cy="449" r="17" fill="var(--park)" stroke="var(--rcase)" stroke-width="3"/><circle cx="577" cy="446" r="9" fill="#6fae7c"/><circle cx="567" cy="454" r="3.5" fill="#e8799b"/><circle cx="587" cy="455" r="3.5" fill="#f1b84a"/><circle cx="571" cy="440" r="3" fill="#f1b84a"/><circle cx="586" cy="441" r="3" fill="#e8799b"/>';
  s+='<rect x="485" y="498" width="104" height="81" rx="24" fill="var(--park)"/><circle cx="537" cy="538" r="21" fill="#7fb88a"/><circle cx="537" cy="538" r="9" fill="#5e9f6c"/>';
@@ -327,7 +327,7 @@ function show(v){
  document.querySelectorAll('.rail button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});
  $('#ttl').textContent=T[v];$('#locSeg').style.display=v==='mapa'?'inline-flex':'none';
  if(v==='alertas')setTimeout(function(){AL.forEach(function(a){a.u=0});alerts()},1500);
- history.replaceState(null,'','#'+v);
+ try{history.replaceState(null,'','#'+v)}catch(e){}
 }
 document.querySelectorAll('.rail button').forEach(function(b){b.onclick=function(){show(b.dataset.v)}});
 $('#bell').onclick=$('#bell2').onclick=$('#notif').onclick=function(){show('alertas')};
